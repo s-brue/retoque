@@ -255,6 +255,7 @@ static float lastMenuScale = 0.0f;
 static CustomOptional<uint32_t> comboPreset { 0 };
 static int lastKey = 0;
 static bool inputDlssNr = false;
+static bool inputDmfgTarget = false;
 static bool capturingKey = false;
 static int selectedMenuTab = 0;
 static const char* requestedMenuTab = nullptr; // Label of a tab to switch to on the next frame
@@ -857,6 +858,8 @@ void MenuCommon::UpdateManualInput(HWND targetHwnd)
         CheckShortcut(config->ShortcutKey.value_or_default(), inputMenu, "Menu key pressed, will be switching menu");
         CheckShortcut(config->FpsShortcutKey.value_or_default(), inputFps, "Menu key pressed, will be switching FPS");
         CheckShortcut(config->FGShortcutKey.value_or_default(), inputFG, "Menu key pressed, will be switching FG mode");
+        CheckShortcut(config->FGDLSSGTargetShortcutKey.value_or_default(), inputDmfgTarget,
+                      "DMFG target key pressed, will be switching target");
         CheckShortcut(config->FpsCycleShortcutKey.value_or_default(), inputFpsCycle,
                       "Menu key pressed, will be switching FPS mode");
         CheckShortcut(config->DlssNrToggleKey.value_or_default(), inputDlssNr,
@@ -2534,6 +2537,35 @@ void MenuCommon::HandleMenuShortcuts(RenderMenuContext& ctx)
 
                 if (config->IsFGEnabled())
                     state.fgChanged = true;
+
+                const bool fgOn = config->IsFGEnabled();
+                LOG_INFO("FG toggle key pressed, FG is now {}", fgOn ? "on" : "off");
+
+                ImGuiToast toast { ImGuiToastType::Info, 2000 };
+                toast.setTitle("Frame Generation");
+                toast.setContent("%s", fgOn ? "On" : "Off");
+                ImGui::InsertNotification(toast);
+            }
+        }
+
+        if (inputDmfgTarget)
+        {
+            inputDmfgTarget = false;
+
+            const float alternate = config->FGDLSSGAltFramerateTargetDMFG.value_or_default();
+
+            if (alternate > 0.0f)
+            {
+                state.dlssgUseAltTarget = !state.dlssgUseAltTarget;
+                StreamlineHooks::updateDlssgOptions();
+
+                const float target = config->DlssgDynamicTarget();
+                LOG_INFO("DMFG target switched to {:.0f}", target);
+
+                ImGuiToast toast { ImGuiToastType::Info, 2000 };
+                toast.setTitle("Frame Generation");
+                toast.setContent("Target: %.0f fps", target);
+                ImGui::InsertNotification(toast);
             }
         }
 

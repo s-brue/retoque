@@ -162,7 +162,7 @@ bool DLSSG_Common::SetOptions(bool gameMarkersReachStreamline)
     if (Config::Instance()->FGDLSSGForceDMFG.value_or_default())
     {
         options.mode = sl::DLSSGMode::eDynamic;
-        dynamicTarget = Config::Instance()->FGDLSSGFramerateTargetDMFG.value_or_default();
+        dynamicTarget = Config::Instance()->DlssgDynamicTarget();
         options.dynamicTargetFrameRate = dynamicTarget;
     }
 

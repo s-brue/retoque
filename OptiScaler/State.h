@@ -378,6 +378,7 @@ class State
     // What the game requested from DLSSG when it's used as FG Input
     // This might need to get moved to Sl_Inputs
     bool dlssgInputGameEnabled = false;
+    bool dlssgUseAltTarget = false; // Not saved, every session starts on FramerateTargetDMFG
     int dlssgInputGameInterpolationCount = 1;
 
     // DLSS

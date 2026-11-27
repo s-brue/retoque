@@ -1262,6 +1262,8 @@ class Config
     CustomOptional<bool> FGDLSSGOverrideForceDMFG { false };   // Overrides game's DLSSG mode to Dynamic
     CustomOptional<bool> FGDLSSGForceDMFG { false };           // Overrides Opti's DLSSG mode to Dynamic
     CustomOptional<float> FGDLSSGFramerateTargetDMFG { 0.0f }; // 0.0 means auto-detects the display refresh rate
+    CustomOptional<float> FGDLSSGAltFramerateTargetDMFG { 0.0f }; // Second target, 0 = none
+    CustomOptional<int> FGDLSSGTargetShortcutKey { UnboundKey };   // Switches between the two targets
 
     CustomOptional<bool> FGDLSSGAdaMfgUnlock { false };        // See framegen/dlssg/MfgUnlock.h
     CustomOptional<bool> FGDLSSGAdaBlackwellKernels { false }; // See framegen/dlssg/MfgUnlock.h
@@ -1361,6 +1363,8 @@ class Config
     bool FGFollowsGame() const;
     bool IsFGEnabled() const;
     int FGInterpolationCount(int outputCount) const;
+    // FramerateTargetDMFG, or AltFramerateTargetDMFG while the hotkey has it selected
+    float DlssgDynamicTarget() const;
 
     std::vector<std::string> GetConfigLog();
 

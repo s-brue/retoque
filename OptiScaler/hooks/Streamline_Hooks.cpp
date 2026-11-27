@@ -1726,9 +1726,10 @@ sl::Result StreamlineHooks::hkslDLSSGSetOptions(const sl::ViewportHandle& viewpo
         newOptions.mode = sl::DLSSGMode::eDynamic;
     }
 
-    if (newOptions.mode == sl::DLSSGMode::eDynamic && Config::Instance()->FGDLSSGFramerateTargetDMFG.has_value())
+    if (newOptions.mode == sl::DLSSGMode::eDynamic &&
+        (State::Instance().dlssgUseAltTarget || Config::Instance()->FGDLSSGFramerateTargetDMFG.has_value()))
     {
-        newOptions.dynamicTargetFrameRate = Config::Instance()->FGDLSSGFramerateTargetDMFG.value();
+        newOptions.dynamicTargetFrameRate = Config::Instance()->DlssgDynamicTarget();
     }
 
     applyMenuDlssgInterlock(newOptions, dlssgPotentiallyActive);

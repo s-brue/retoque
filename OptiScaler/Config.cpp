@@ -413,6 +413,8 @@ bool Config::Reload(std::filesystem::path iniPath)
                 FGDLSSGOverrideInterpolationCount.reset();
 
             FGDLSSGFramerateTargetDMFG.set_from_config(readFloat("DLSSG", "FramerateTargetDMFG"));
+            FGDLSSGAltFramerateTargetDMFG.set_from_config(readFloat("DLSSG", "AltFramerateTargetDMFG"));
+            FGDLSSGTargetShortcutKey.set_from_config(readInt("DLSSG", "TargetShortcutKey"));
             FGDLSSGOverrideForceDMFG.set_from_config(readBool("DLSSG", "OverrideForceDMFG"));
             FGDLSSGForceDMFG.set_from_config(readBool("DLSSG", "ForceDMFG"));
             FGDLSSGReflexBoost.set_from_config(readBool("DLSSG", "ReflexBoost"));
@@ -1840,6 +1842,13 @@ bool Config::SaveIni()
                      GetIntValue(Instance()->FGDLSSGOverrideInterpolationCount.value_for_config()).c_str());
         ini.SetValue("DLSSG", "FramerateTargetDMFG",
                      GetFloatValue(Instance()->FGDLSSGFramerateTargetDMFG.value_for_config()).c_str());
+        ini.SetValue("DLSSG", "AltFramerateTargetDMFG",
+                     GetFloatValue(Instance()->FGDLSSGAltFramerateTargetDMFG.value_for_config()).c_str());
+        ini.SetValue(
+            "DLSSG", "TargetShortcutKey",
+            GetIntValue(Instance()->FGDLSSGTargetShortcutKey.value_for_config(),
+                        Instance()->FGDLSSGTargetShortcutKey.value_for_config().value_or(-1) > 0)
+                .c_str());
         ini.SetValue("DLSSG", "OverrideForceDMFG",
                      GetBoolValue(Instance()->FGDLSSGOverrideForceDMFG.value_for_config()).c_str());
         ini.SetValue("DLSSG", "ForceDMFG", GetBoolValue(Instance()->FGDLSSGForceDMFG.value_for_config()).c_str());
@@ -2769,6 +2778,10 @@ bool Config::FGFollowsGame() const { return !FGEnabled.has_value() && FGCanFollo
 
 bool Config::IsFGEnabled() const
 {
+    // An explicit off (menu, ini or hotkey) wins over Force DMFG
+    if (FGEnabled.has_value() && !FGEnabled.value())
+        return false;
+
     // Force DMFG overrides the FG mode
     if (FGDLSSGForceDMFG.value_or_default() && State::Instance().activeFgOutput == FGOutput::DLSSG)
         return true;
@@ -2777,6 +2790,16 @@ bool Config::IsFGEnabled() const
         return State::Instance().dlssgInputGameEnabled;
 
     return FGEnabled.value_or_default();
+}
+
+float Config::DlssgDynamicTarget() const
+{
+    const float alternate = FGDLSSGAltFramerateTargetDMFG.value_or_default();
+
+    if (State::Instance().dlssgUseAltTarget && alternate > 0.0f)
+        return alternate;
+
+    return FGDLSSGFramerateTargetDMFG.value_or_default();
 }
 
 int Config::FGInterpolationCount(int outputCount) const
